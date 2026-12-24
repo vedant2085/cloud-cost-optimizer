@@ -1,0 +1,13 @@
+{
+  "name": "Ecommerce Market Analysis Tool",
+  "budget_inr_per_month": 3000,
+  "description": "A market analysis tool for e-commerce that tracks the highest-selling products each month. React frontend, Node.js backend, MongoDB, Nginx proxy, hosted on AWS. Monthly budget 3000.",
+  "tech_stack": {
+    "frontend": "react",
+    "backend": "nodejs",
+    "database": "mongodb",
+    "proxy": "nginx",
+    "hosting": "aws"
+  },
+  "non_functional_requirements": []
+}
