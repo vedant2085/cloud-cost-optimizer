@@ -1,0 +1,164 @@
+{
+  "project_name": "Ecommerce Market Analysis Tool",
+  "analysis": {
+    "total_monthly_cost": 4000,
+    "budget": 3000,
+    "budget_variance": 1000,
+    "service_costs": {
+      "Compute": 1500,
+      "Managed Database": 850,
+      "Serverless Function": 300,
+      "Object Storage": 250,
+      "CDN": 250,
+      "Load Balancer": 200,
+      "Monitoring": 200,
+      "Block Storage": 150,
+      "Email Service": 100,
+      "Cache": 100,
+      "DNS": 50,
+      "Container Registry": 50
+    },
+    "high_cost_services": {
+      "Compute": 1500,
+      "Managed Database": 850
+    },
+    "is_over_budget": true
+  },
+  "recommendations": [
+    {
+      "title": "Move MongoDB to open-source MongoDB on a small VM",
+      "service": "Managed Database",
+      "current_cost": 850,
+      "potential_savings": 400,
+      "recommendation_type": "open_source",
+      "description": "The managed MongoDB cluster is the second largest line on the bill. For a read-heavy analytics workload under a few gigabytes, open-source MongoDB on the existing worker VM costs a fraction of managed pricing and removes the per-hour cluster charge.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Check the current database size and daily write volume",
+        "Install MongoDB on a separate volume and restore a recent dump into it",
+        "Point the API at the new instance with a feature flag and run both for a week",
+        "Set up a nightly mongodump to object storage before switching over"
+      ],
+      "cloud_providers": ["Open Source (MongoDB)", "AWS", "Azure", "GCP"]
+    },
+    {
+      "title": "Use the compute free tier for the API server",
+      "service": "Compute",
+      "current_cost": 1000,
+      "potential_savings": 350,
+      "recommendation_type": "free_tier",
+      "description": "A 2 vCPU API server for a market analysis tool with modest traffic fits inside the 12-month free tier allowance of most providers. This removes most of the API server cost while the project is new.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Confirm the account still has free-tier compute hours remaining",
+        "Move the API server to a free-tier eligible instance size",
+        "Watch memory and CPU for two weeks and note when the free tier stops being enough"
+      ],
+      "cloud_providers": ["AWS", "GCP", "Azure"]
+    },
+    {
+      "title": "Right-size the API server",
+      "service": "Compute",
+      "current_cost": 1000,
+      "potential_savings": 250,
+      "recommendation_type": "right_sizing",
+      "description": "The API server is sized for a load it does not carry yet. Halving memory and using burstable CPU keeps response times acceptable at this traffic level.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Record CPU and memory utilisation for 14 days",
+        "Resize to a burstable instance and re-measure p95 response time",
+        "Add a CPU alarm at 70% so the next resize is not a surprise"
+      ],
+      "cloud_providers": ["AWS", "Azure", "GCP"]
+    },
+    {
+      "title": "Run the nightly worker as a scheduled serverless job",
+      "service": "Compute",
+      "current_cost": 500,
+      "potential_savings": 200,
+      "recommendation_type": "architecture_change",
+      "description": "The aggregation worker runs for a few hours each night but is billed for the hours it sits idle. A scheduled serverless job pays only for execution time and removes a whole server from the bill.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Package the worker as a container image",
+        "Schedule it with the provider's cron-style job runner for the current nightly window",
+        "Compare runtime and cost for two weeks before deleting the worker VM"
+      ],
+      "cloud_providers": ["AWS", "Azure", "GCP"]
+    },
+    {
+      "title": "Consolidate the two monitoring services into open-source tools",
+      "service": "Monitoring",
+      "current_cost": 200,
+      "potential_savings": 150,
+      "recommendation_type": "open_source",
+      "description": "Log ingestion and custom metrics are billed separately. Prometheus for metrics and Grafana for dashboards on the existing VM cover both for one project of this size.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Run Prometheus and Grafana as containers on the API server",
+        "Recreate the two dashboards that are actually used",
+        "Cancel the paid metrics series and shorten paid log retention to 7 days"
+      ],
+      "cloud_providers": ["Open Source (Prometheus, Grafana)", "AWS", "GCP"]
+    },
+    {
+      "title": "Serve the React bundle from a free-tier CDN",
+      "service": "CDN",
+      "current_cost": 250,
+      "potential_savings": 100,
+      "recommendation_type": "free_tier",
+      "description": "400 GB of CDN traffic per month is within the free allowance of several CDNs. Cache headers on the fingerprinted React bundle push the hit ratio close to 100%.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Enable long-lived cache headers on fingerprinted bundle files",
+        "Move the static hostname to a CDN with a free tier for this volume",
+        "Verify cache hit ratio above 95% in the first week"
+      ],
+      "cloud_providers": ["Cloudflare", "AWS CloudFront", "Azure Front Door"]
+    },
+    {
+      "title": "Move generated reports to cold storage after 7 days",
+      "service": "Object Storage",
+      "current_cost": 250,
+      "potential_savings": 100,
+      "recommendation_type": "storage_tiering",
+      "description": "Reports are downloaded in the first week and rarely afterwards. A lifecycle rule that moves them to cold storage keeps them available without standard-storage pricing.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Add a lifecycle rule moving objects older than 7 days to cold storage",
+        "Delete objects older than 180 days",
+        "Confirm downloads still work from the cold tier"
+      ],
+      "cloud_providers": ["AWS", "Azure", "GCP"]
+    },
+    {
+      "title": "Replace the load balancer with Nginx on the API server",
+      "service": "Load Balancer",
+      "current_cost": 200,
+      "potential_savings": 150,
+      "recommendation_type": "optimization",
+      "description": "The project already uses Nginx as a reverse proxy, and there is a single API server behind the managed load balancer. Nginx on the server handles this traffic directly, removing the hourly load balancer charge.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Configure Nginx for TLS termination and request forwarding",
+        "Point DNS at the server's static address",
+        "Keep the managed load balancer for one week as a rollback path, then delete it"
+      ],
+      "cloud_providers": ["AWS", "Azure", "GCP"]
+    }
+  ],
+  "summary": {
+    "total_potential_savings": 1700,
+    "savings_percentage": 42.5,
+    "recommendations_count": 8,
+    "high_impact_recommendations": 1
+  }
+}
