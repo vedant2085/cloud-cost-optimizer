@@ -1,0 +1,13 @@
+# Secrets
+.env
+
+# Generated output (the committed copies live in samples/)
+output/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
