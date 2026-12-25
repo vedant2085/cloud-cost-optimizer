@@ -2,7 +2,11 @@
 
 All settings come from environment variables, normally loaded from the
 ``.env`` file in the project root.  Copy ``.env.example`` to ``.env`` and
-fill in your Hugging Face token to get started.
+fill in an API key to get started.
+
+Any provider with an OpenAI-compatible chat completions endpoint works:
+Hugging Face is the default, Google Gemini is supported by changing two
+values.  See .env.example.
 """
 
 from __future__ import annotations
@@ -25,12 +29,16 @@ DEFAULT_API_URL = "https://router.huggingface.co/v1/chat/completions"
 # A small instruction-tuned model that is good at producing JSON.
 DEFAULT_MODEL = "meta-llama/Llama-3.1-8B-Instruct"
 
+# Google Gemini speaks the same protocol on this endpoint. Set LLM_API_URL to
+# this and LLM_MODEL to a Gemini model name to switch provider.
+GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+
 
 @dataclass
 class Settings:
     """Everything the pipeline needs to talk to the LLM and write files."""
 
-    hf_token: str
+    api_key: str
     model: str
     api_url: str
     temperature: float
@@ -47,10 +55,16 @@ class Settings:
         if not output_dir.is_absolute():
             output_dir = PROJECT_ROOT / output_dir
 
+        # LLM_* are the current names; HF_* still work so an existing .env
+        # keeps running without edits.
+        api_key = (os.getenv("LLM_API_KEY") or os.getenv("HF_TOKEN") or "").strip()
+        model = (os.getenv("LLM_MODEL") or os.getenv("HF_MODEL") or DEFAULT_MODEL).strip()
+        api_url = (os.getenv("LLM_API_URL") or os.getenv("HF_API_URL") or DEFAULT_API_URL).strip()
+
         return cls(
-            hf_token=os.getenv("HF_TOKEN", "").strip(),
-            model=os.getenv("HF_MODEL", DEFAULT_MODEL).strip() or DEFAULT_MODEL,
-            api_url=os.getenv("HF_API_URL", DEFAULT_API_URL).strip() or DEFAULT_API_URL,
+            api_key=api_key,
+            model=model or DEFAULT_MODEL,
+            api_url=api_url or DEFAULT_API_URL,
             temperature=float(os.getenv("LLM_TEMPERATURE", "0.2")),
             max_tokens=int(os.getenv("LLM_MAX_TOKENS", "4000")),
             request_timeout=int(os.getenv("LLM_TIMEOUT_SECONDS", "120")),
