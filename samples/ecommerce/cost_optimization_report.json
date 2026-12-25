@@ -1,65 +1,39 @@
 {
-  "project_name": "Ecommerce Market Analysis Tool",
+  "project_name": "Market Analysis Tool for E-commerce",
   "analysis": {
-    "total_monthly_cost": 4000,
+    "total_monthly_cost": 2950,
     "budget": 3000,
-    "budget_variance": 1000,
+    "budget_variance": -50,
     "service_costs": {
-      "Compute": 1500,
-      "Managed Database": 850,
-      "Serverless Function": 300,
+      "Compute": 1370,
+      "Managed Database": 940,
       "Object Storage": 250,
-      "CDN": 250,
-      "Load Balancer": 200,
-      "Monitoring": 200,
-      "Block Storage": 150,
-      "Email Service": 100,
-      "Cache": 100,
-      "DNS": 50,
-      "Container Registry": 50
+      "Load Balancer": 150,
+      "CDN": 85,
+      "Monitoring": 75,
+      "Networking": 42,
+      "Serverless Function": 38
     },
     "high_cost_services": {
-      "Compute": 1500,
-      "Managed Database": 850
+      "Compute": 1370,
+      "Managed Database": 940
     },
-    "is_over_budget": true
+    "is_over_budget": false
   },
   "recommendations": [
     {
-      "title": "Move MongoDB to open-source MongoDB on a small VM",
-      "service": "Managed Database",
-      "current_cost": 850,
-      "potential_savings": 400,
-      "recommendation_type": "open_source",
-      "description": "The managed MongoDB cluster is the second largest line on the bill. For a read-heavy analytics workload under a few gigabytes, open-source MongoDB on the existing worker VM costs a fraction of managed pricing and removes the per-hour cluster charge.",
-      "implementation_effort": "medium",
-      "risk_level": "medium",
-      "steps": [
-        "Check the current database size and daily write volume",
-        "Install MongoDB on a separate volume and restore a recent dump into it",
-        "Point the API at the new instance with a feature flag and run both for a week",
-        "Set up a nightly mongodump to object storage before switching over"
-      ],
-      "cloud_providers": [
-        "Open Source (MongoDB)",
-        "AWS",
-        "Azure",
-        "GCP"
-      ]
-    },
-    {
-      "title": "Use the compute free tier for the API server",
+      "title": "Migrate Scraper Worker to Spot Instances or Scheduled Execution",
       "service": "Compute",
-      "current_cost": 1000,
+      "current_cost": 1370,
       "potential_savings": 350,
-      "recommendation_type": "free_tier",
-      "description": "A 2 vCPU API server for a market analysis tool with modest traffic fits inside the 12-month free tier allowance of most providers. This removes most of the API server cost while the project is new.",
-      "implementation_effort": "low",
+      "recommendation_type": "architecture_change",
+      "description": "The scraper worker running 744 hours continuously is unnecessary if scrapers only run periodically. Refactoring to run on Spot instances (AWS/Azure) or GCP Preemptible VMs, or shutting it down outside scraping windows, reduces compute costs significantly.",
+      "implementation_effort": "medium",
       "risk_level": "low",
       "steps": [
-        "Confirm the account still has free-tier compute hours remaining",
-        "Move the API server to a free-tier eligible instance size",
-        "Watch memory and CPU for two weeks and note when the free tier stops being enough"
+        "Configure AWS Spot Fleet or GCP Spot VMs for scraper tasks.",
+        "Implement auto-termination script after scraping runs complete.",
+        "Add retry logic in case of spot instance interruption."
       ],
       "cloud_providers": [
         "AWS",
@@ -68,130 +42,128 @@
       ]
     },
     {
-      "title": "Right-size the API server",
-      "service": "Compute",
-      "current_cost": 1000,
-      "potential_savings": 250,
-      "recommendation_type": "right_sizing",
-      "description": "The API server is sized for a load it does not carry yet. Halving memory and using burstable CPU keeps response times acceptable at this traffic level.",
-      "implementation_effort": "medium",
-      "risk_level": "medium",
-      "steps": [
-        "Record CPU and memory utilisation for 14 days",
-        "Resize to a burstable instance and re-measure p95 response time",
-        "Add a CPU alarm at 70% so the next resize is not a surprise"
-      ],
-      "cloud_providers": [
-        "AWS",
-        "Azure",
-        "GCP"
-      ]
-    },
-    {
-      "title": "Run the nightly worker as a scheduled serverless job",
-      "service": "Compute",
-      "current_cost": 500,
-      "potential_savings": 200,
-      "recommendation_type": "architecture_change",
-      "description": "The aggregation worker runs for a few hours each night but is billed for the hours it sits idle. A scheduled serverless job pays only for execution time and removes a whole server from the bill.",
-      "implementation_effort": "medium",
-      "risk_level": "medium",
-      "steps": [
-        "Package the worker as a container image",
-        "Schedule it with the provider's cron-style job runner for the current nightly window",
-        "Compare runtime and cost for two weeks before deleting the worker VM"
-      ],
-      "cloud_providers": [
-        "AWS",
-        "Azure",
-        "GCP"
-      ]
-    },
-    {
-      "title": "Consolidate the two monitoring services into open-source tools",
-      "service": "Monitoring",
-      "current_cost": 200,
-      "potential_savings": 150,
+      "title": "Migrate Managed MongoDB to MongoDB Atlas Free/Shared Tier or Containerized Deployment",
+      "service": "Managed Database",
+      "current_cost": 940,
+      "potential_savings": 400,
       "recommendation_type": "open_source",
-      "description": "Log ingestion and custom metrics are billed separately. Prometheus for metrics and Grafana for dashboards on the existing VM cover both for one project of this size.",
+      "description": "The current MongoDB instance and storage cost total INR 940/month. For small dataset footprints (~20GB storage), migrating to MongoDB Atlas Shared Tier or self-hosting MongoDB on an existing compute instance using Docker can eliminate managed database overhead.",
+      "implementation_effort": "medium",
+      "risk_level": "medium",
+      "steps": [
+        "Export database dump using mongodump.",
+        "Provision a MongoDB Atlas Free/Shared (M0/M2/M5) cluster or run Dockerized MongoDB on backend instance.",
+        "Restore data using mongorestore and update backend application database connection string."
+      ],
+      "cloud_providers": [
+        "MongoDB Atlas",
+        "AWS",
+        "Docker"
+      ]
+    },
+    {
+      "title": "Commit to 1-Year Compute Savings Plan for Always-On API Server",
+      "service": "Compute",
+      "current_cost": 1370,
+      "potential_savings": 280,
+      "recommendation_type": "savings_plan",
+      "description": "The Node.js backend server runs continuously 24/7. Committing to a 1-year Compute Savings Plan or Reserved Instance provides up to 35% discount over on-demand hourly rates.",
       "implementation_effort": "low",
       "risk_level": "low",
       "steps": [
-        "Run Prometheus and Grafana as containers on the API server",
-        "Recreate the two dashboards that are actually used",
-        "Cancel the paid metrics series and shorten paid log retention to 7 days"
+        "Evaluate average hourly CPU and memory usage of vm-backend-node-01.",
+        "Purchase a 1-Year No-Upfront Compute Savings Plan via Cloud Management Console."
       ],
       "cloud_providers": [
-        "Open Source (Prometheus, Grafana)",
         "AWS",
+        "Azure",
         "GCP"
       ]
     },
     {
-      "title": "Serve the React bundle from a free-tier CDN",
-      "service": "CDN",
-      "current_cost": 250,
-      "potential_savings": 100,
+      "title": "Replace Dedicated Load Balancer with Nginx Reverse Proxy or Free CDN Routing",
+      "service": "Load Balancer",
+      "current_cost": 150,
+      "potential_savings": 150,
       "recommendation_type": "free_tier",
-      "description": "400 GB of CDN traffic per month is within the free allowance of several CDNs. Cache headers on the fingerprinted React bundle push the hit ratio close to 100%.",
-      "implementation_effort": "low",
+      "description": "For a single Node.js backend server, a dedicated Application Load Balancer is redundant. Nginx reverse proxy already hosted on vm-backend-node-01 can perform SSL termination and routing directly.",
+      "implementation_effort": "medium",
       "risk_level": "low",
       "steps": [
-        "Enable long-lived cache headers on fingerprinted bundle files",
-        "Move the static hostname to a CDN with a free tier for this volume",
-        "Verify cache hit ratio above 95% in the first week"
+        "Point public DNS records directly to Nginx reverse proxy instance elastic IP / public IP.",
+        "Configure Certbot for free automated SSL/TLS certificates via Let's Encrypt.",
+        "Decommission and delete the Application Load Balancer resource."
       ],
       "cloud_providers": [
         "Cloudflare",
-        "AWS CloudFront",
-        "Azure Front Door"
+        "AWS",
+        "Let's Encrypt"
       ]
     },
     {
-      "title": "Move generated reports to cold storage after 7 days",
+      "title": "Transition Raw Scraped Object Storage Data to Cold Tier / Glacier",
       "service": "Object Storage",
       "current_cost": 250,
-      "potential_savings": 100,
+      "potential_savings": 120,
       "recommendation_type": "storage_tiering",
-      "description": "Reports are downloaded in the first week and rarely afterwards. A lifecycle rule that moves them to cold storage keeps them available without standard-storage pricing.",
+      "description": "Raw HTML snapshots and daily product dumps stored in standard object storage accumulate costs. Moving data older than 7 days to Glacier Flexible Retrieval or GCP Coldline Storage cuts storage costs by up to 70%.",
       "implementation_effort": "low",
       "risk_level": "low",
       "steps": [
-        "Add a lifecycle rule moving objects older than 7 days to cold storage",
-        "Delete objects older than 180 days",
-        "Confirm downloads still work from the cold tier"
+        "Create object storage lifecycle rule targeting bucket st-scraped-data-raw.",
+        "Set rule to transition objects to Glacier Instant / Flexible Retrieval after 7 days.",
+        "Configure automatic expiration/deletion for raw dumps older than 90 days."
       ],
       "cloud_providers": [
         "AWS",
-        "Azure",
-        "GCP"
+        "GCP",
+        "Azure"
       ]
     },
     {
-      "title": "Replace the load balancer with Nginx on the API server",
-      "service": "Load Balancer",
-      "current_cost": 200,
-      "potential_savings": 150,
-      "recommendation_type": "optimization",
-      "description": "The project already uses Nginx as a reverse proxy, and there is a single API server behind the managed load balancer. Nginx on the server handles this traffic directly, removing the hourly load balancer charge.",
-      "implementation_effort": "medium",
-      "risk_level": "medium",
+      "title": "Migrate Frontend Distribution to Cloudflare Free Tier CDN",
+      "service": "CDN",
+      "current_cost": 85,
+      "potential_savings": 85,
+      "recommendation_type": "alternative_provider",
+      "description": "Cloudflare provides unlimited free static CDN bandwidth and global caching for web applications, eliminating egress and data transfer costs for React single page application assets.",
+      "implementation_effort": "low",
+      "risk_level": "low",
       "steps": [
-        "Configure Nginx for TLS termination and request forwarding",
-        "Point DNS at the server's static address",
-        "Keep the managed load balancer for one week as a rollback path, then delete it"
+        "Add domain zone to Cloudflare Free Tier account.",
+        "Update domain nameservers to Cloudflare.",
+        "Enable edge caching and auto-minification for React static assets."
       ],
       "cloud_providers": [
+        "Cloudflare",
+        "AWS"
+      ]
+    },
+    {
+      "title": "Adopt Open-Source Log Aggregation or Optimize Log Retention",
+      "service": "Monitoring",
+      "current_cost": 75,
+      "potential_savings": 45,
+      "recommendation_type": "open_source",
+      "description": "Ingesting 3.5 GB of logs into cloud-native monitoring costs INR 55/month. Setting log filter rules to ingest error-only logs or running open-source Promtail + Loki reduces log management spend.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Set log ingestion filter to exclude verbose HTTP access logs and store only warning/error logs.",
+        "Set log group retention period from default/indefinite to 7 days.",
+        "Optionally deploy lightweight Grafana Loki for local log indexing."
+      ],
+      "cloud_providers": [
+        "Grafana Loki",
         "AWS",
-        "Azure",
         "GCP"
       ]
     }
   ],
   "summary": {
-    "total_potential_savings": 1700,
-    "savings_percentage": 42.5,
-    "recommendations_count": 8,
-    "high_impact_recommendations": 1
+    "total_potential_savings": 1430,
+    "savings_percentage": 48.47,
+    "recommendations_count": 7,
+    "high_impact_recommendations": 2
   }
 }

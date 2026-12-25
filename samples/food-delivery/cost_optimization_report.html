@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost Optimization Report - Food Delivery App</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0; padding: 32px 20px 60px; background: #f5f6f8; color: #1b1f24;
+  line-height: 1.5;
+}
+.wrap { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+.sub { color: #5b6472; font-size: 13px; margin-bottom: 24px; }
+.cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+.card {
+  flex: 1 1 180px; background: #fff; border: 1px solid #e2e5ea;
+  border-radius: 8px; padding: 14px 16px;
+}
+.card .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5b6472; }
+.card .value { font-size: 20px; font-weight: 600; margin-top: 4px; }
+.over { color: #b3261e; }
+.under { color: #1b6e3c; }
+h2 { font-size: 18px; margin: 32px 0 12px; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #eef0f3; font-size: 14px; }
+th { background: #fafbfc; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5b6472; }
+td.num, th.num { text-align: right; }
+tr:last-child td { border-bottom: none; }
+.rec { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; padding: 16px 18px; margin-bottom: 12px; }
+.rec h3 { margin: 0 0 6px; font-size: 16px; }
+.meta { font-size: 13px; color: #5b6472; margin-bottom: 8px; }
+.tag { display: inline-block; background: #eef2ff; color: #33415c; border-radius: 4px; padding: 1px 7px; font-size: 12px; margin-right: 6px; }
+.rec p { margin: 6px 0 10px; font-size: 14px; }
+.rec ol { margin: 0; padding-left: 20px; font-size: 14px; }
+.rec li { margin-bottom: 4px; }
+footer { margin-top: 40px; font-size: 12px; color: #5b6472; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Food Delivery App</h1>
+  <div class="sub">AI-powered cloud cost optimization report &middot; generated 25 Dec 2026, 14:38</div>
+
+  <div class="cards"><div class="card"><div class="label">Total monthly cost</div><div class="value ">INR 52,500</div></div><div class="card"><div class="label">Budget</div><div class="value ">INR 50,000</div></div><div class="card"><div class="label">Variance</div><div class="value over">INR 2,500 over</div></div><div class="card"><div class="label">Potential savings</div><div class="value under">INR 17,900</div></div></div>
+
+  <h2>Cost by service</h2>
+  <table>
+    <tr><th>Service</th><th class="num">Monthly cost</th><th class="num">Share</th></tr>
+    <tr><td>Managed Database</td><td class="num">INR 21,700</td><td class="num">41.3%</td></tr><tr><td>Compute</td><td class="num">INR 17,000</td><td class="num">32.4%</td></tr><tr><td>Object Storage</td><td class="num">INR 2,900</td><td class="num">5.5%</td></tr><tr><td>Load Balancer</td><td class="num">INR 2,400</td><td class="num">4.6%</td></tr><tr><td>Monitoring</td><td class="num">INR 2,400</td><td class="num">4.6%</td></tr><tr><td>CDN</td><td class="num">INR 2,200</td><td class="num">4.2%</td></tr><tr><td>Networking</td><td class="num">INR 2,200</td><td class="num">4.2%</td></tr><tr><td>Serverless Function</td><td class="num">INR 1,700</td><td class="num">3.2%</td></tr>
+  </table>
+
+  <h2>Recommendations (7)</h2>
+  <div class="rec"><h3>1. Purchase 1-Year Reserved Instances for Compute VMs</h3><div class="meta">Service: Compute &middot; Type: reserved_instances &middot; Cost now: INR 17,000 &middot; Saves: INR 5,100 &middot; Effort: low &middot; Risk: low</div><p>Commit to a 1-year reserved instance or savings plan for the steady-state Node.js API servers (vm-api-node-01 and vm-api-node-02) running 744 hours per month.</p><div class="meta"><span class="tag">AWS</span><span class="tag">Azure</span><span class="tag">GCP</span></div><ol><li>Review average CPU and memory utilization across both API nodes over the last 30 days.</li><li>Purchase 1-year no-upfront Reserved Instances or Compute Savings Plans matching the instance types in ap-south-1.</li></ol></div><div class="rec"><h3>2. Right-Size PostgreSQL Read Replica &amp; Apply Reserved Capacity</h3><div class="meta">Service: Managed Database &middot; Type: right_sizing &middot; Cost now: INR 21,700 &middot; Saves: INR 6,500 &middot; Effort: medium &middot; Risk: medium</div><p>Downsize db-pg-replica-01 during non-peak hours or reduce instance size if traffic for 10,000 monthly users does not saturate replica capacity, and reserve primary DB capacity.</p><div class="meta"><span class="tag">AWS RDS</span><span class="tag">Azure Database for PostgreSQL</span><span class="tag">GCP Cloud SQL</span></div><ol><li>Analyze metrics for CPU, IOPS, and read query traffic on db-pg-replica-01.</li><li>Scale down replica instance size to a lower tier matching current traffic volume.</li><li>Apply 1-year Database Reserved Instance pricing for the primary PostgreSQL instance db-pg-master-01.</li></ol></div><div class="rec"><h3>3. Migrate Application Logs &amp; Uptime Checks to Open-Source Stack</h3><div class="meta">Service: Monitoring &middot; Type: open_source &middot; Cost now: INR 2,400 &middot; Saves: INR 1,800 &middot; Effort: medium &middot; Risk: low</div><p>Replace managed log ingestion and paid uptime synthetic checks with open-source alternatives like Grafana Loki and Uptime Kuma or free cloud tiers.</p><div class="meta"><span class="tag">Open-Source (Grafana Loki &amp; Uptime Kuma)</span><span class="tag">AWS CloudWatch Free Tier</span></div><ol><li>Deploy Uptime Kuma on existing infrastructure or container instances to handle 50,000 monthly health checks.</li><li>Configure Promtail and Grafana Loki for log aggregation to eliminate high managed log ingestion costs.</li><li>Retain managed monitoring only for critical alerting triggers.</li></ol></div><div class="rec"><h3>4. Implement Lifecycle Rules for DB Snapshots and Asset Storage</h3><div class="meta">Service: Object Storage &middot; Type: storage_tiering &middot; Cost now: INR 2,900 &middot; Saves: INR 1,400 &middot; Effort: low &middot; Risk: low</div><p>Move daily PostgreSQL snapshot backups older than 7 days from Standard/Backup storage to Infrequent Access or Cold/Glacier tiers, and compress menu media images.</p><div class="meta"><span class="tag">AWS S3 Glacier</span><span class="tag">Azure Blob Storage Cool Tier</span><span class="tag">GCP Cloud Storage Coldline</span></div><ol><li>Set up object lifecycle rules on store-db-backups to transition snapshots &gt;7 days old to Glacier/Coldline storage.</li><li>Configure automated deletion of snapshot backups older than 30 days.</li><li>Compress image assets in store-media-assets to WebP format to reduce total stored gigabytes.</li></ol></div><div class="rec"><h3>5. Utilize Serverless Free Tiers for Order Notifications and Image Processing</h3><div class="meta">Service: Serverless Function &middot; Type: free_tier &middot; Cost now: INR 1,700 &middot; Saves: INR 1,200 &middot; Effort: low &middot; Risk: low</div><p>Optimize execution duration and memory allocation for fn-order-notify and fn-image-resize to fit within cloud serverless monthly free tier allowances.</p><div class="meta"><span class="tag">AWS Lambda</span><span class="tag">GCP Cloud Functions</span><span class="tag">Azure Functions</span></div><ol><li>Profile function execution memory to avoid over-provisioned RAM settings on fn-order-notify.</li><li>Ensure serverless resources are deployed under accounts utilizing ongoing 1 Million free request allocations.</li></ol></div><div class="rec"><h3>6. Switch CDN Provider to Free/Lower-Tier Edge Network</h3><div class="meta">Service: CDN &middot; Type: alternative_provider &middot; Cost now: INR 2,200 &middot; Saves: INR 1,100 &middot; Effort: medium &middot; Risk: low</div><p>Migrate static menu asset distribution to Cloudflare Free/Pro tier or CloudFront free tier allowance of 1 TB data transfer out.</p><div class="meta"><span class="tag">Cloudflare</span><span class="tag">AWS CloudFront Free Tier</span></div><ol><li>Point asset custom domain DNS to Cloudflare / free CDN provider.</li><li>Configure caching headers and cache rules for static media assets.</li><li>Decommission high-cost egress CDN edge delivery configurations.</li></ol></div><div class="rec"><h3>7. Optimize Payload Compression and Egress Data Transfer</h3><div class="meta">Service: Networking &middot; Type: optimization &middot; Cost now: INR 2,200 &middot; Saves: INR 800 &middot; Effort: low &middot; Risk: low</div><p>Enable Gzip/Brotli compression on Node.js API responses and trim unnecessary fields in JSON payloads to decrease outbound network bytes.</p><div class="meta"><span class="tag">AWS</span><span class="tag">GCP</span><span class="tag">Azure</span></div><ol><li>Add compression middleware to Node.js backend routes.</li><li>Audit heavy REST endpoint JSON responses and strip unused fields sent to mobile clients.</li></ol></div>
+
+  <h2>Summary</h2>
+  <table>
+    <tr><th>Metric</th><th class="num">Value</th></tr>
+    <tr><td>Total monthly cost</td><td class="num">INR 52,500</td></tr>
+    <tr><td>Budget</td><td class="num">INR 50,000</td></tr>
+    <tr><td>Budget variance</td><td class="num">INR 2,500</td></tr>
+    <tr><td>Total potential savings</td><td class="num">INR 17,900</td></tr>
+    <tr><td>Savings as a share of the bill</td><td class="num">34.1%</td></tr>
+  </table>
+
+  <footer>
+    The billing data in this report is synthetic and was generated for a cost
+    optimization exercise. Figures are illustrative, not vendor quotes.
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cost Optimization Report - Market Analysis Tool for E-commerce</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  margin: 0; padding: 32px 20px 60px; background: #f5f6f8; color: #1b1f24;
+  line-height: 1.5;
+}
+.wrap { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+.sub { color: #5b6472; font-size: 13px; margin-bottom: 24px; }
+.cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+.card {
+  flex: 1 1 180px; background: #fff; border: 1px solid #e2e5ea;
+  border-radius: 8px; padding: 14px 16px;
+}
+.card .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5b6472; }
+.card .value { font-size: 20px; font-weight: 600; margin-top: 4px; }
+.over { color: #b3261e; }
+.under { color: #1b6e3c; }
+h2 { font-size: 18px; margin: 32px 0 12px; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #eef0f3; font-size: 14px; }
+th { background: #fafbfc; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #5b6472; }
+td.num, th.num { text-align: right; }
+tr:last-child td { border-bottom: none; }
+.rec { background: #fff; border: 1px solid #e2e5ea; border-radius: 8px; padding: 16px 18px; margin-bottom: 12px; }
+.rec h3 { margin: 0 0 6px; font-size: 16px; }
+.meta { font-size: 13px; color: #5b6472; margin-bottom: 8px; }
+.tag { display: inline-block; background: #eef2ff; color: #33415c; border-radius: 4px; padding: 1px 7px; font-size: 12px; margin-right: 6px; }
+.rec p { margin: 6px 0 10px; font-size: 14px; }
+.rec ol { margin: 0; padding-left: 20px; font-size: 14px; }
+.rec li { margin-bottom: 4px; }
+footer { margin-top: 40px; font-size: 12px; color: #5b6472; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Market Analysis Tool for E-commerce</h1>
+  <div class="sub">AI-powered cloud cost optimization report &middot; generated 25 Dec 2026, 14:45</div>
+
+  <div class="cards"><div class="card"><div class="label">Total monthly cost</div><div class="value ">INR 2,950</div></div><div class="card"><div class="label">Budget</div><div class="value ">INR 3,000</div></div><div class="card"><div class="label">Variance</div><div class="value under">INR 50 under</div></div><div class="card"><div class="label">Potential savings</div><div class="value under">INR 1,430</div></div></div>
+
+  <h2>Cost by service</h2>
+  <table>
+    <tr><th>Service</th><th class="num">Monthly cost</th><th class="num">Share</th></tr>
+    <tr><td>Compute</td><td class="num">INR 1,370</td><td class="num">46.4%</td></tr><tr><td>Managed Database</td><td class="num">INR 940</td><td class="num">31.9%</td></tr><tr><td>Object Storage</td><td class="num">INR 250</td><td class="num">8.5%</td></tr><tr><td>Load Balancer</td><td class="num">INR 150</td><td class="num">5.1%</td></tr><tr><td>CDN</td><td class="num">INR 85</td><td class="num">2.9%</td></tr><tr><td>Monitoring</td><td class="num">INR 75</td><td class="num">2.5%</td></tr><tr><td>Networking</td><td class="num">INR 42</td><td class="num">1.4%</td></tr><tr><td>Serverless Function</td><td class="num">INR 38</td><td class="num">1.3%</td></tr>
+  </table>
+
+  <h2>Recommendations (7)</h2>
+  <div class="rec"><h3>1. Migrate Scraper Worker to Spot Instances or Scheduled Execution</h3><div class="meta">Service: Compute &middot; Type: architecture_change &middot; Cost now: INR 1,370 &middot; Saves: INR 350 &middot; Effort: medium &middot; Risk: low</div><p>The scraper worker running 744 hours continuously is unnecessary if scrapers only run periodically. Refactoring to run on Spot instances (AWS/Azure) or GCP Preemptible VMs, or shutting it down outside scraping windows, reduces compute costs significantly.</p><div class="meta"><span class="tag">AWS</span><span class="tag">GCP</span><span class="tag">Azure</span></div><ol><li>Configure AWS Spot Fleet or GCP Spot VMs for scraper tasks.</li><li>Implement auto-termination script after scraping runs complete.</li><li>Add retry logic in case of spot instance interruption.</li></ol></div><div class="rec"><h3>2. Migrate Managed MongoDB to MongoDB Atlas Free/Shared Tier or Containerized Deployment</h3><div class="meta">Service: Managed Database &middot; Type: open_source &middot; Cost now: INR 940 &middot; Saves: INR 400 &middot; Effort: medium &middot; Risk: medium</div><p>The current MongoDB instance and storage cost total INR 940/month. For small dataset footprints (~20GB storage), migrating to MongoDB Atlas Shared Tier or self-hosting MongoDB on an existing compute instance using Docker can eliminate managed database overhead.</p><div class="meta"><span class="tag">MongoDB Atlas</span><span class="tag">AWS</span><span class="tag">Docker</span></div><ol><li>Export database dump using mongodump.</li><li>Provision a MongoDB Atlas Free/Shared (M0/M2/M5) cluster or run Dockerized MongoDB on backend instance.</li><li>Restore data using mongorestore and update backend application database connection string.</li></ol></div><div class="rec"><h3>3. Commit to 1-Year Compute Savings Plan for Always-On API Server</h3><div class="meta">Service: Compute &middot; Type: savings_plan &middot; Cost now: INR 1,370 &middot; Saves: INR 280 &middot; Effort: low &middot; Risk: low</div><p>The Node.js backend server runs continuously 24/7. Committing to a 1-year Compute Savings Plan or Reserved Instance provides up to 35% discount over on-demand hourly rates.</p><div class="meta"><span class="tag">AWS</span><span class="tag">Azure</span><span class="tag">GCP</span></div><ol><li>Evaluate average hourly CPU and memory usage of vm-backend-node-01.</li><li>Purchase a 1-Year No-Upfront Compute Savings Plan via Cloud Management Console.</li></ol></div><div class="rec"><h3>4. Replace Dedicated Load Balancer with Nginx Reverse Proxy or Free CDN Routing</h3><div class="meta">Service: Load Balancer &middot; Type: free_tier &middot; Cost now: INR 150 &middot; Saves: INR 150 &middot; Effort: medium &middot; Risk: low</div><p>For a single Node.js backend server, a dedicated Application Load Balancer is redundant. Nginx reverse proxy already hosted on vm-backend-node-01 can perform SSL termination and routing directly.</p><div class="meta"><span class="tag">Cloudflare</span><span class="tag">AWS</span><span class="tag">Let&#x27;s Encrypt</span></div><ol><li>Point public DNS records directly to Nginx reverse proxy instance elastic IP / public IP.</li><li>Configure Certbot for free automated SSL/TLS certificates via Let&#x27;s Encrypt.</li><li>Decommission and delete the Application Load Balancer resource.</li></ol></div><div class="rec"><h3>5. Transition Raw Scraped Object Storage Data to Cold Tier / Glacier</h3><div class="meta">Service: Object Storage &middot; Type: storage_tiering &middot; Cost now: INR 250 &middot; Saves: INR 120 &middot; Effort: low &middot; Risk: low</div><p>Raw HTML snapshots and daily product dumps stored in standard object storage accumulate costs. Moving data older than 7 days to Glacier Flexible Retrieval or GCP Coldline Storage cuts storage costs by up to 70%.</p><div class="meta"><span class="tag">AWS</span><span class="tag">GCP</span><span class="tag">Azure</span></div><ol><li>Create object storage lifecycle rule targeting bucket st-scraped-data-raw.</li><li>Set rule to transition objects to Glacier Instant / Flexible Retrieval after 7 days.</li><li>Configure automatic expiration/deletion for raw dumps older than 90 days.</li></ol></div><div class="rec"><h3>6. Migrate Frontend Distribution to Cloudflare Free Tier CDN</h3><div class="meta">Service: CDN &middot; Type: alternative_provider &middot; Cost now: INR 85 &middot; Saves: INR 85 &middot; Effort: low &middot; Risk: low</div><p>Cloudflare provides unlimited free static CDN bandwidth and global caching for web applications, eliminating egress and data transfer costs for React single page application assets.</p><div class="meta"><span class="tag">Cloudflare</span><span class="tag">AWS</span></div><ol><li>Add domain zone to Cloudflare Free Tier account.</li><li>Update domain nameservers to Cloudflare.</li><li>Enable edge caching and auto-minification for React static assets.</li></ol></div><div class="rec"><h3>7. Adopt Open-Source Log Aggregation or Optimize Log Retention</h3><div class="meta">Service: Monitoring &middot; Type: open_source &middot; Cost now: INR 75 &middot; Saves: INR 45 &middot; Effort: medium &middot; Risk: low</div><p>Ingesting 3.5 GB of logs into cloud-native monitoring costs INR 55/month. Setting log filter rules to ingest error-only logs or running open-source Promtail + Loki reduces log management spend.</p><div class="meta"><span class="tag">Grafana Loki</span><span class="tag">AWS</span><span class="tag">GCP</span></div><ol><li>Set log ingestion filter to exclude verbose HTTP access logs and store only warning/error logs.</li><li>Set log group retention period from default/indefinite to 7 days.</li><li>Optionally deploy lightweight Grafana Loki for local log indexing.</li></ol></div>
+
+  <h2>Summary</h2>
+  <table>
+    <tr><th>Metric</th><th class="num">Value</th></tr>
+    <tr><td>Total monthly cost</td><td class="num">INR 2,950</td></tr>
+    <tr><td>Budget</td><td class="num">INR 3,000</td></tr>
+    <tr><td>Budget variance</td><td class="num">-INR 50</td></tr>
+    <tr><td>Total potential savings</td><td class="num">INR 1,430</td></tr>
+    <tr><td>Savings as a share of the bill</td><td class="num">48.5%</td></tr>
+  </table>
+
+  <footer>
+    The billing data in this report is synthetic and was generated for a cost
+    optimization exercise. Figures are illustrative, not vendor quotes.
+  </footer>
+</div>
+</body>
+</html>

@@ -1,202 +1,166 @@
 {
   "project_name": "Food Delivery App",
   "analysis": {
-    "total_monthly_cost": 39000,
+    "total_monthly_cost": 52500,
     "budget": 50000,
-    "budget_variance": -11000,
+    "budget_variance": 2500,
     "service_costs": {
-      "Compute": 23000,
-      "Managed Database": 8500,
-      "Object Storage": 1200,
-      "Cache": 1200,
-      "CDN": 900,
-      "Load Balancer": 800,
-      "Block Storage": 700,
-      "NAT Gateway": 600,
-      "Data Transfer": 500,
-      "Monitoring": 500,
-      "Email Service": 450,
-      "Serverless Function": 400,
-      "Uptime Checks": 250
+      "Managed Database": 21700,
+      "Compute": 17000,
+      "Object Storage": 2900,
+      "Load Balancer": 2400,
+      "Monitoring": 2400,
+      "CDN": 2200,
+      "Networking": 2200,
+      "Serverless Function": 1700
     },
     "high_cost_services": {
-      "Compute": 23000,
-      "Managed Database": 8500
+      "Managed Database": 21700,
+      "Compute": 17000
     },
-    "is_over_budget": false
+    "is_over_budget": true
   },
   "recommendations": [
     {
-      "title": "Right-size the two application servers",
+      "title": "Purchase 1-Year Reserved Instances for Compute VMs",
       "service": "Compute",
-      "current_cost": 20000,
-      "potential_savings": 4000,
+      "current_cost": 17000,
+      "potential_savings": 5100,
+      "recommendation_type": "reserved_instances",
+      "description": "Commit to a 1-year reserved instance or savings plan for the steady-state Node.js API servers (vm-api-node-01 and vm-api-node-02) running 744 hours per month.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Review average CPU and memory utilization across both API nodes over the last 30 days.",
+        "Purchase 1-year no-upfront Reserved Instances or Compute Savings Plans matching the instance types in ap-south-1."
+      ],
+      "cloud_providers": [
+        "AWS",
+        "Azure",
+        "GCP"
+      ]
+    },
+    {
+      "title": "Right-Size PostgreSQL Read Replica & Apply Reserved Capacity",
+      "service": "Managed Database",
+      "current_cost": 21700,
+      "potential_savings": 6500,
       "recommendation_type": "right_sizing",
-      "description": "Both app servers run at 4 vCPU for 10,000 monthly users. Peak CPU over the month is well below that, so moving one server to 2 vCPU and the other to 2 vCPU with burst credit removes capacity that is paid for but not used.",
+      "description": "Downsize db-pg-replica-01 during non-peak hours or reduce instance size if traffic for 10,000 monthly users does not saturate replica capacity, and reserve primary DB capacity.",
       "implementation_effort": "medium",
       "risk_level": "medium",
       "steps": [
-        "Collect 30 days of CPU, memory and request-per-second metrics for vm-app-01 and vm-app-02",
-        "Resize one server to 2 vCPU / 8 GB and keep it in the load balancer for a week",
-        "Compare p95 latency before and after, then resize the second server the same way",
-        "Set a CPU utilisation alarm at 70% so a future growth spurt is visible"
+        "Analyze metrics for CPU, IOPS, and read query traffic on db-pg-replica-01.",
+        "Scale down replica instance size to a lower tier matching current traffic volume.",
+        "Apply 1-year Database Reserved Instance pricing for the primary PostgreSQL instance db-pg-master-01."
       ],
       "cloud_providers": [
-        "AWS",
-        "Azure",
-        "GCP"
+        "AWS RDS",
+        "Azure Database for PostgreSQL",
+        "GCP Cloud SQL"
       ]
     },
     {
-      "title": "Buy committed capacity for the app servers",
-      "service": "Compute",
-      "current_cost": 20000,
-      "potential_savings": 3500,
-      "recommendation_type": "reserved_instances",
-      "description": "The two app servers have run continuously since launch. A one-year committed plan on steady-state compute costs far less than on-demand pricing and fits a workload that is not going away.",
-      "implementation_effort": "low",
-      "risk_level": "low",
-      "steps": [
-        "Confirm the baseline instance family and region will not change for 12 months",
-        "Purchase a one-year committed use plan covering the two app servers only",
-        "Leave the worker and database on on-demand pricing so they stay flexible"
-      ],
-      "cloud_providers": [
-        "AWS",
-        "Azure",
-        "GCP"
-      ]
-    },
-    {
-      "title": "Move restaurant images to a free-tier object storage bucket",
-      "service": "Object Storage",
-      "current_cost": 1200,
-      "potential_savings": 600,
-      "recommendation_type": "free_tier",
-      "description": "250 GB of restaurant photos sits in standard storage. A free-tier bucket plus image compression at upload keeps the same user experience for a fraction of the cost, because most images are never viewed after the first week.",
-      "implementation_effort": "low",
-      "risk_level": "low",
-      "steps": [
-        "Resize and compress images on upload to a maximum of 1600px wide",
-        "Move images older than 90 days to infrequent-access storage in the same bucket",
-        "Apply the provider free tier to the bucket and confirm the monthly allowance covers it"
-      ],
-      "cloud_providers": [
-        "AWS",
-        "Azure",
-        "GCP",
-        "Cloudflare R2"
-      ]
-    },
-    {
-      "title": "Replace the managed read replica with open-source PostgreSQL",
-      "service": "Managed Database",
-      "current_cost": 2500,
-      "potential_savings": 1200,
+      "title": "Migrate Application Logs & Uptime Checks to Open-Source Stack",
+      "service": "Monitoring",
+      "current_cost": 2400,
+      "potential_savings": 1800,
       "recommendation_type": "open_source",
-      "description": "The replica exists only to serve analytics dashboards. A self-managed PostgreSQL instance on a small VM, or a nightly export to a columnar store, covers that read pattern without paying managed-database rates for a second node.",
-      "implementation_effort": "high",
-      "risk_level": "medium",
+      "description": "Replace managed log ingestion and paid uptime synthetic checks with open-source alternatives like Grafana Loki and Uptime Kuma or free cloud tiers.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
       "steps": [
-        "List the queries the analytics dashboards actually run against the replica",
-        "Stand up an open-source PostgreSQL instance and stream changes to it",
-        "Point the dashboards at the new instance and compare result freshness",
-        "Keep the managed replica for two weeks as a fallback, then delete it"
+        "Deploy Uptime Kuma on existing infrastructure or container instances to handle 50,000 monthly health checks.",
+        "Configure Promtail and Grafana Loki for log aggregation to eliminate high managed log ingestion costs.",
+        "Retain managed monitoring only for critical alerting triggers."
       ],
       "cloud_providers": [
-        "Open Source (PostgreSQL)",
-        "AWS",
-        "Azure",
-        "GCP"
+        "Open-Source (Grafana Loki & Uptime Kuma)",
+        "AWS CloudWatch Free Tier"
       ]
     },
     {
-      "title": "Serve static assets from a lower-cost CDN plan",
-      "service": "CDN",
-      "current_cost": 900,
-      "potential_savings": 300,
-      "recommendation_type": "alternative_provider",
-      "description": "1.5 TB of CDN traffic per month is a small volume. Flat-rate CDN providers and the free allowance on some object-storage CDNs cover this volume at a lower price than per-GB pricing on the current plan.",
+      "title": "Implement Lifecycle Rules for DB Snapshots and Asset Storage",
+      "service": "Object Storage",
+      "current_cost": 2900,
+      "potential_savings": 1400,
+      "recommendation_type": "storage_tiering",
+      "description": "Move daily PostgreSQL snapshot backups older than 7 days from Standard/Backup storage to Infrequent Access or Cold/Glacier tiers, and compress menu media images.",
       "implementation_effort": "low",
       "risk_level": "low",
       "steps": [
-        "Measure cache hit ratio and the top 20 requested asset paths",
-        "Enable long-lived cache headers on fingerprinted static files",
-        "Compare a flat-rate CDN quote against the current per-GB bill",
-        "Move DNS for the static hostname once the new CDN is verified"
+        "Set up object lifecycle rules on store-db-backups to transition snapshots >7 days old to Glacier/Coldline storage.",
+        "Configure automated deletion of snapshot backups older than 30 days.",
+        "Compress image assets in store-media-assets to WebP format to reduce total stored gigabytes."
+      ],
+      "cloud_providers": [
+        "AWS S3 Glacier",
+        "Azure Blob Storage Cool Tier",
+        "GCP Cloud Storage Coldline"
+      ]
+    },
+    {
+      "title": "Utilize Serverless Free Tiers for Order Notifications and Image Processing",
+      "service": "Serverless Function",
+      "current_cost": 1700,
+      "potential_savings": 1200,
+      "recommendation_type": "free_tier",
+      "description": "Optimize execution duration and memory allocation for fn-order-notify and fn-image-resize to fit within cloud serverless monthly free tier allowances.",
+      "implementation_effort": "low",
+      "risk_level": "low",
+      "steps": [
+        "Profile function execution memory to avoid over-provisioned RAM settings on fn-order-notify.",
+        "Ensure serverless resources are deployed under accounts utilizing ongoing 1 Million free request allocations."
+      ],
+      "cloud_providers": [
+        "AWS Lambda",
+        "GCP Cloud Functions",
+        "Azure Functions"
+      ]
+    },
+    {
+      "title": "Switch CDN Provider to Free/Lower-Tier Edge Network",
+      "service": "CDN",
+      "current_cost": 2200,
+      "potential_savings": 1100,
+      "recommendation_type": "alternative_provider",
+      "description": "Migrate static menu asset distribution to Cloudflare Free/Pro tier or CloudFront free tier allowance of 1 TB data transfer out.",
+      "implementation_effort": "medium",
+      "risk_level": "low",
+      "steps": [
+        "Point asset custom domain DNS to Cloudflare / free CDN provider.",
+        "Configure caching headers and cache rules for static media assets.",
+        "Decommission high-cost egress CDN edge delivery configurations."
       ],
       "cloud_providers": [
         "Cloudflare",
-        "AWS CloudFront",
-        "Azure Front Door"
+        "AWS CloudFront Free Tier"
       ]
     },
     {
-      "title": "Replace the managed monitoring service with Prometheus and Grafana",
-      "service": "Monitoring",
-      "current_cost": 500,
-      "potential_savings": 400,
-      "recommendation_type": "open_source",
-      "description": "Log ingestion and retention are billed per GB. Open-source Prometheus for metrics and Grafana for dashboards, running on the existing worker VM, cover the same need with a shorter retention window.",
-      "implementation_effort": "medium",
-      "risk_level": "low",
-      "steps": [
-        "Deploy Prometheus and Grafana on the worker server with a 15-day retention window",
-        "Port the five dashboards the team actually looks at",
-        "Keep uptime checks on the paid service because they run from outside the network",
-        "Turn off the paid log ingestion after two weeks of parallel running"
-      ],
-      "cloud_providers": [
-        "Open Source (Prometheus, Grafana)",
-        "AWS",
-        "GCP"
-      ]
-    },
-    {
-      "title": "Archive application logs after 14 days",
-      "service": "Monitoring",
-      "current_cost": 500,
-      "potential_savings": 200,
-      "recommendation_type": "storage_tiering",
-      "description": "Logs are kept hot for 30 days, but almost all incident investigation happens in the first two weeks. Moving logs older than 14 days to cold storage keeps them available for audits at a much lower price.",
+      "title": "Optimize Payload Compression and Egress Data Transfer",
+      "service": "Networking",
+      "current_cost": 2200,
+      "potential_savings": 800,
+      "recommendation_type": "optimization",
+      "description": "Enable Gzip/Brotli compression on Node.js API responses and trim unnecessary fields in JSON payloads to decrease outbound network bytes.",
       "implementation_effort": "low",
       "risk_level": "low",
       "steps": [
-        "Set a lifecycle rule that moves logs older than 14 days to cold storage",
-        "Delete logs older than 90 days unless an audit requires them",
-        "Document the new retention window so support knows what to expect"
+        "Add compression middleware to Node.js backend routes.",
+        "Audit heavy REST endpoint JSON responses and strip unused fields sent to mobile clients."
       ],
       "cloud_providers": [
         "AWS",
-        "Azure",
-        "GCP"
-      ]
-    },
-    {
-      "title": "Replace the NAT gateway with VPC endpoints",
-      "service": "NAT Gateway",
-      "current_cost": 600,
-      "potential_savings": 250,
-      "recommendation_type": "optimization",
-      "description": "Most outbound traffic from the private subnets goes to object storage and the email API. Private endpoints for those two services remove most of the NAT gateway hours and the per-GB processing charge.",
-      "implementation_effort": "medium",
-      "risk_level": "medium",
-      "steps": [
-        "Enable flow logs on the NAT gateway and group traffic by destination",
-        "Create private endpoints for object storage and the email API",
-        "Move the remaining outbound traffic to a single NAT instance if it is small enough"
-      ],
-      "cloud_providers": [
-        "AWS",
-        "Azure",
-        "GCP"
+        "GCP",
+        "Azure"
       ]
     }
   ],
   "summary": {
-    "total_potential_savings": 10450,
-    "savings_percentage": 26.79,
-    "recommendations_count": 8,
+    "total_potential_savings": 17900,
+    "savings_percentage": 34.1,
+    "recommendations_count": 7,
     "high_impact_recommendations": 1
   }
 }
