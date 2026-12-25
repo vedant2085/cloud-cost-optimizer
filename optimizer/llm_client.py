@@ -2,8 +2,9 @@
 
 Two clients share one interface:
 
-* ``HuggingFaceClient`` calls the Hugging Face Inference Providers router,
-  which exposes an OpenAI-compatible chat completions endpoint.
+* ``OpenAICompatClient`` calls any OpenAI-compatible chat completions
+  endpoint.  Hugging Face is the default; Google Gemini works by changing
+  LLM_API_URL and LLM_MODEL in .env.
 * ``MockClient`` replays canned responses from ``optimizer/fixtures``.  It is
   only used for offline demos and tests, so the whole pipeline can be run
   without an API key.
@@ -110,8 +111,8 @@ class LLMClient(ABC):
         )
 
 
-class HuggingFaceClient(LLMClient):
-    """Client for the Hugging Face Inference Providers chat completions API."""
+class OpenAICompatClient(LLMClient):
+    """Client for any OpenAI-compatible chat completions endpoint."""
 
     def _build_payload(self, system_prompt: str, user_prompt: str, json_mode: bool) -> dict:
         payload = {
@@ -128,9 +129,9 @@ class HuggingFaceClient(LLMClient):
         return payload
 
     def _call_model(self, system_prompt: str, user_prompt: str, task: str) -> str:
-        if not self.settings.hf_token:
+        if not self.settings.api_key:
             raise LLMError(
-                "No Hugging Face token found. Put HF_TOKEN=... in your .env file "
+                "No API key found. Put LLM_API_KEY=... in your .env file "
                 "(see .env.example), or run with --provider mock to try the tool "
                 "offline."
             )
@@ -150,7 +151,7 @@ class HuggingFaceClient(LLMClient):
 
     def _post(self, system_prompt: str, user_prompt: str, json_mode: bool) -> requests.Response:
         headers = {
-            "Authorization": f"Bearer {self.settings.hf_token}",
+            "Authorization": f"Bearer {self.settings.api_key}",
             "Content-Type": "application/json",
         }
         payload = self._build_payload(system_prompt, user_prompt, json_mode)
@@ -167,7 +168,7 @@ class HuggingFaceClient(LLMClient):
                 "Try a smaller model or raise LLM_TIMEOUT_SECONDS in .env."
             ) from error
         except requests.RequestException as error:
-            raise LLMError(f"Could not reach the Hugging Face API: {error}") from error
+            raise LLMError(f"Could not reach the LLM API at {self.settings.api_url}: {error}") from error
 
     @staticmethod
     def _raise_for_status(response: requests.Response) -> None:
@@ -202,6 +203,10 @@ class HuggingFaceClient(LLMClient):
             raise LLMError(
                 f"Unexpected response shape from the API: {response.text[:300]}"
             ) from error
+
+
+# Backwards-compatible alias: older code imported HuggingFaceClient.
+HuggingFaceClient = OpenAICompatClient
 
 
 class MockClient(LLMClient):
