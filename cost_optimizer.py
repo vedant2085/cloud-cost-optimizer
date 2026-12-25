@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import argparse
 import sys
+
+import requests
 from pathlib import Path
 
 # Windows consoles default to a legacy encoding when output is redirected.
@@ -28,7 +30,7 @@ except (AttributeError, ValueError):
 from optimizer import analysis, billing, json_utils, profile as profile_step, reporting
 from optimizer.config import PROJECT_ROOT, Settings
 from optimizer.html_export import HTML_FILENAME, export_html
-from optimizer.llm_client import HuggingFaceClient, LLMClient, LLMError, MockClient
+from optimizer.llm_client import LLMClient, LLMError, MockClient, OpenAICompatClient
 
 MENU = """
 1. Enter a new project description
@@ -39,11 +41,50 @@ MENU = """
 """
 
 
+def list_models(settings: Settings) -> None:
+    """Print the model ids this API key can use, instead of guessing names."""
+    if not settings.api_key:
+        print("No API key set, so the model list cannot be read.")
+        print("Put LLM_API_KEY=... in your .env file and try again.")
+        return
+    base = settings.api_url.rsplit("/chat/completions", 1)[0]
+    url = base + "/models"
+    try:
+        response = requests.get(
+            url,
+            headers={"Authorization": f"Bearer {settings.api_key}"},
+            timeout=settings.request_timeout,
+        )
+    except requests.RequestException as error:
+        print(f"Could not reach {url}: {error}")
+        return
+    if response.status_code != 200:
+        print(f"{url} returned HTTP {response.status_code}.")
+        print(response.text[:400])
+        return
+    try:
+        data = response.json()
+    except ValueError:
+        print("The model list was not JSON. First 400 characters:")
+        print(response.text[:400])
+        return
+    items = data.get("data", data) if isinstance(data, dict) else data
+    ids = [item.get("id") for item in items if isinstance(item, dict) and item.get("id")]
+    if not ids:
+        print("No models were listed for this key.")
+        return
+    print(f"{len(ids)} models available at {base}:")
+    for model_id in sorted(ids):
+        print(f"  {model_id}")
+    print()
+    print("Put the one you want in .env as LLM_MODEL=<id>.")
+
+
 def build_client(settings: Settings, provider: str, mock_scenario: str) -> LLMClient:
     """Create the LLM client the user asked for."""
     if provider == "mock":
         return MockClient(settings, scenario=mock_scenario)
-    return HuggingFaceClient(settings)
+    return OpenAICompatClient(settings)
 
 
 def read_multiline_description() -> str:
@@ -218,6 +259,11 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         description="Turn a project description into a cloud cost optimization report."
     )
     parser.add_argument(
+        "--list-models",
+        action="store_true",
+        help="Print the model ids this API key can use, then exit.",
+    )
+    parser.add_argument(
         "--provider",
         choices=["huggingface", "mock"],
         default="huggingface",
@@ -251,6 +297,10 @@ def main(argv: list[str] | None = None) -> int:
     settings = Settings.from_env()
     if args.output_dir is not None:
         settings.output_dir = args.output_dir.expanduser().resolve()
+
+    if args.list_models:
+        list_models(settings)
+        return 0
 
     client = build_client(settings, args.provider, args.mock_scenario)
 
