@@ -60,7 +60,13 @@ cost_optimization_report.html   <- export for reading or printing
 
 ## 3. Setup
 
-### 3.1 Get a Hugging Face token
+### 3.1 Get an API key (Hugging Face or Gemini)
+
+The brief asks for the Hugging Face Inference API **or equivalent**, so either
+provider works. Both speak the same OpenAI-compatible protocol, so switching is
+two lines in `.env` - no code changes.
+
+**Hugging Face** (the default):
 
 1. Create a free account at <https://huggingface.co/join>.
 2. Go to <https://huggingface.co/settings/tokens> and create a **fine-grained**
@@ -70,6 +76,19 @@ cost_optimization_report.html   <- export for reading or printing
 
 The Inference Providers API has a free monthly credit allowance, which is more
 than enough for this project.
+
+**Google Gemini** (free tier): create a key at
+<https://aistudio.google.com/apikey>. Then in `.env` swap the endpoint and the
+model id:
+
+```
+LLM_API_KEY=your_gemini_key
+LLM_API_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+LLM_MODEL=<a Gemini model id from the list below>
+```
+
+Do not guess the model id. Run `python cost_optimizer.py --list-models` and it
+prints every id your key can use; copy one into `LLM_MODEL`.
 
 ### 3.2 Install
 
@@ -91,18 +110,21 @@ pip install -r requirements.txt
 cp .env.example .env
 ```
 
-### 3.3 Add your token
+### 3.3 Add your key
 
-Open `.env` and paste your token:
+Open `.env` and paste your key:
 
 ```
-HF_TOKEN=hf_your_real_token_here
-HF_MODEL=meta-llama/Llama-3.1-8B-Instruct
+LLM_API_KEY=hf_your_real_token_here
+LLM_API_URL=https://router.huggingface.co/v1/chat/completions
+LLM_MODEL=meta-llama/Llama-3.1-8B-Instruct
 ```
 
-`.env` is listed in `.gitignore`, so the token is never committed.
+`.env` is listed in `.gitignore`, so the key is never committed. The older
+`HF_TOKEN`, `HF_API_URL` and `HF_MODEL` names still work if you already have a
+`.env` using them.
 
-`HF_MODEL` can be any chat model served by Inference Providers. If a model has
+`LLM_MODEL` can be any chat model served by your provider. If a model has
 no provider, the API returns 404 - open the model page on huggingface.co and
 check its **Inference Providers** tab. Other models that work well for JSON:
 `meta-llama/Llama-3.3-70B-Instruct`, `Qwen/Qwen3-32B`.
