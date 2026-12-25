@@ -32,7 +32,7 @@ SCENARIOS = ["food_delivery", "ecommerce"]
 def make_settings(output_dir: Path) -> Settings:
     """Settings for a test run: no token, mock provider, temp output folder."""
     settings = Settings.from_env()
-    settings.hf_token = ""
+    settings.api_key = ""
     settings.output_dir = output_dir
     return settings
 
