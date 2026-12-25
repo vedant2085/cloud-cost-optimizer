@@ -28,6 +28,82 @@ cost_optimization_report.html   <- export for reading or printing
 
 ---
 
+## Quick start
+
+Five commands, from nothing to a finished report.
+
+```bash
+git clone https://github.com/vedant2085/cloud-cost-optimizer.git
+cd cloud-cost-optimizer
+pip install -r requirements.txt
+cp .env.example .env          # Windows: copy .env.example .env
+# open .env and paste your API key (section 3)
+python cost_optimizer.py
+```
+
+No clone needed if you only want to see the output: both example runs are
+committed under [`samples/`](samples), all four files each.
+
+## How to use it
+
+Start the tool:
+
+```bash
+python cost_optimizer.py
+```
+
+It shows a menu and stays in it until you pick 5:
+
+```
+1. Enter a new project description
+2. Run Complete Cost Analysis
+3. View Recommendations
+4. Export Report
+5. Exit
+```
+
+**Step 1 - describe the project.** Choose `1`, then type or paste a plain
+description. Mention what the app does, the stack, and the monthly budget in
+INR. Type `END` on a line by itself when you are done. The tool saves the text
+as `project_description.txt`, sends it to the model, and prints the extracted
+profile so you can check the budget and stack before going further.
+
+```
+We are building a food delivery app for about 10,000 users a month.
+Budget is 50000 INR per month. Tech stack: Node.js backend, PostgreSQL
+database, object storage for images, monitoring, and basic analytics.
+Non-functional requirements: scalability, cost efficiency, uptime monitoring.
+END
+```
+
+**Step 2 - run the analysis.** Choose `2`. It generates the synthetic bill,
+compares it to the budget, and prints a cost summary: total, budget, variance,
+cost per service with share percentages, and the savings available.
+
+**Step 3 - read the recommendations.** Choose `3` for the numbered list: what
+to change, what it costs now, what it would save, the effort and the risk.
+
+**Step 4 - export.** Choose `4`. It writes `cost_optimization_report.html`
+next to the JSON files and prints the path. Open it in any browser to read or
+print to PDF; it is one self-contained file with no external CSS or scripts.
+
+**Step 5 - exit.** Choose `5`.
+
+Everything lands in `output/`:
+
+| File | What it is |
+| --- | --- |
+| `project_description.txt` | What you typed, saved verbatim |
+| `project_profile.json` | The structured profile the model extracted |
+| `mock_billing.json` | The 12-20 synthetic billing records |
+| `cost_optimization_report.json` | Totals, per-service costs, recommendations |
+| `cost_optimization_report.html` | The same report as a page you can print |
+
+Run it again and each step overwrites its own file. Nothing else is touched,
+so you can re-run step 2 alone after editing the profile by hand.
+
+---
+
 ## 1. What is in the box
 
 | File | What it does |
